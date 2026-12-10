@@ -1,0 +1,12 @@
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+.coverage
+build/
+dist/
+.env
+.env.*
+!.env.example
+/papilio_graph/algo/_rust/target/

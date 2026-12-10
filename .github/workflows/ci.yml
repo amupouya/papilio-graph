@@ -1,0 +1,251 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  package:
+    name: Build and verify distributions
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.11'
+          cache: pip
+          cache-dependency-path: pyproject.toml
+      - name: Check style and types
+        run: |
+          python -m pip install --upgrade 'pip>=25.1'
+          python -m pip install --group dev '.[neo4j,neo4j-dishka,neo4j-spatial]'
+          python -m ruff check .
+          python -m ruff format --check .
+          python -m pyright --pythonpath "$(command -v python)"
+      - name: Build and inspect distributions
+        run: |
+          python -m build
+          python -m twine check --strict dist/*
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: graph-dist
+          path: dist/
+          if-no-files-found: error
+
+  installed-package:
+    name: Installed wheel on Python ${{ matrix.python-version }}
+    needs: package
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ['3.11', '3.12', '3.13', '3.14']
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: ${{ matrix.python-version }}
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
+        with:
+          name: graph-dist
+          path: ${{ runner.temp }}/dist
+      - name: Verify the installed wheel outside the checkout
+        working-directory: ${{ runner.temp }}
+        run: |
+          python -m pip install 'pytest>=9,<10' dist/*.whl
+          python -m pip check
+          python -I -m pytest --import-mode=importlib "$GITHUB_WORKSPACE/tests/packaging"
+
+  neo4j:
+    name: Installed Neo4j integration
+    needs: package
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    services:
+      neo4j:
+        image: public.ecr.aws/docker/library/neo4j:5.26-community@sha256:11840c0d05d796e092205eea604aec64d447e3f259fb7bde105d0adc14c8dd4f
+        env:
+          NEO4J_AUTH: neo4j/graph-ci-only-password
+          NEO4J_server_memory_heap_initial__size: 128m
+          NEO4J_server_memory_heap_max__size: 256m
+          NEO4J_server_memory_pagecache_size: 128m
+        ports:
+          - 7687/tcp
+        options: >-
+          --health-cmd "cypher-shell -u neo4j -p graph-ci-only-password 'RETURN 1'"
+          --health-interval 10s --health-timeout 8s --health-retries 10
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.13'
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
+        with:
+          name: graph-dist
+          path: ${{ runner.temp }}/dist
+      - name: Verify native sync and async graph operations
+        working-directory: ${{ runner.temp }}
+        env:
+          PAPILIO_TEST_NEO4J_URL: bolt://neo4j:graph-ci-only-password@127.0.0.1:${{ job.services.neo4j.ports['7687'] }}
+        run: |
+          wheels=(dist/*.whl)
+          python -m pip install 'pytest>=9,<10' "${wheels[0]}[neo4j,neo4j-dishka,neo4j-spatial]"
+          python -m pip check
+          python -I -m pytest --import-mode=importlib "$GITHUB_WORKSPACE/tests/integration/neo4j"
+
+  algo-build:
+    name: Rust wheel on ${{ matrix.platform }}
+    needs: package
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 18
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: manylinux-x86-64
+            runner: ubuntu-24.04
+            target: x86_64-unknown-linux-gnu
+            manylinux: '2_28'
+          - platform: manylinux-arm64
+            runner: ubuntu-24.04-arm
+            target: aarch64-unknown-linux-gnu
+            manylinux: '2_28'
+          - platform: musllinux-x86-64
+            runner: ubuntu-24.04
+            target: x86_64-unknown-linux-musl
+            manylinux: musllinux_1_2
+            musl: true
+          - platform: musllinux-arm64
+            runner: ubuntu-24.04-arm
+            target: aarch64-unknown-linux-musl
+            manylinux: musllinux_1_2
+            musl: true
+          - platform: macos-x86-64
+            runner: macos-15-intel
+            target: x86_64-apple-darwin
+            manylinux: 'off'
+            macos-min: '10.15'
+          - platform: macos-arm64
+            runner: macos-15
+            target: aarch64-apple-darwin
+            manylinux: 'off'
+            macos-min: '11.0'
+          - platform: windows-x86-64
+            runner: windows-2022
+            target: x86_64-pc-windows-msvc
+            manylinux: 'off'
+          - platform: windows-arm64
+            runner: windows-11-arm
+            target: aarch64-pc-windows-msvc
+            manylinux: 'off'
+    env:
+      CARGO_BUILD_JOBS: '2'
+      MACOSX_DEPLOYMENT_TARGET: ${{ matrix.macos-min || '11.0' }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.14'
+      - name: Check formatting and Rust lints
+        if: matrix.platform == 'manylinux-x86-64'
+        run: |
+          rustup toolchain install stable --profile minimal --component rustfmt --component clippy
+          cargo +stable fmt --check --manifest-path papilio_graph/algo/_rust/Cargo.toml
+          cargo +stable clippy --locked --manifest-path papilio_graph/algo/_rust/Cargo.toml -- -D warnings
+      - uses: PyO3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b # v1
+        with:
+          target: ${{ matrix.target }}
+          manylinux: ${{ matrix.manylinux }}
+          maturin-version: '1.16.0'
+          command: build
+          args: --release --locked --manifest-path papilio_graph/algo/_rust/Cargo.toml --out dist
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
+        with:
+          name: graph-dist
+          path: ${{ runner.temp }}/base-dist
+      - name: Smoke-test the installed wheel on its native platform
+        if: '!matrix.musl'
+        shell: bash
+        working-directory: ${{ runner.temp }}
+        run: |
+          wheels=(base-dist/papilio_graph-*.whl)
+          python -m pip install 'pytest>=9,<10'
+          python -m pip install --no-index --find-links "$GITHUB_WORKSPACE/dist" "${wheels[0]}[algo]"
+          python -m pip check
+          python -I -c "from papilio_graph.algo import graph, tree"
+          python -I -m pytest --import-mode=importlib "$GITHUB_WORKSPACE/tests/integration/algo"
+      - name: Smoke-test the wheel on Alpine, without a compiler
+        if: matrix.musl
+        shell: bash
+        run: |
+          docker run --rm \
+            -v "$GITHUB_WORKSPACE:/project:ro" \
+            -v "$RUNNER_TEMP/base-dist:/base:ro" -w /tmp python:3.14-alpine sh -eu -c '
+              set -- /base/papilio_graph-*.whl
+              python -m pip install "pytest>=9,<10"
+              python -m pip install --no-index --find-links /project/dist "$1[algo]"
+              python -m pip check
+              python -I -c "from papilio_graph.algo import graph, tree"
+              python -I -m pytest --import-mode=importlib /project/tests/integration/algo
+            '
+      - name: Build and verify the Rust source distribution
+        if: matrix.platform == 'manylinux-x86-64'
+        run: |
+          python -m pip install 'maturin==1.16.0' 'twine>=6,<8'
+          python -m maturin sdist --manifest-path papilio_graph/algo/_rust/Cargo.toml --out dist
+          python -m twine check --strict dist/*
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v7
+        with:
+          name: graph-algo-dist-${{ matrix.platform }}
+          path: dist/*
+          if-no-files-found: error
+
+  algo-installed:
+    name: Installed Rust algorithms on Python ${{ matrix.python-version }}
+    needs: [package, algo-build]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ['3.11', '3.12', '3.13', '3.14']
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: ${{ matrix.python-version }}
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
+        with:
+          name: graph-dist
+          path: ${{ runner.temp }}/dist
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
+        with:
+          name: graph-algo-dist-manylinux-x86-64
+          path: ${{ runner.temp }}/dist
+      - name: Install the optional extra and verify outside the checkout
+        working-directory: ${{ runner.temp }}
+        run: |
+          wheels=(dist/papilio_graph-*.whl)
+          python -m pip install 'pytest>=9,<10'
+          python -m pip install --no-index --find-links dist "${wheels[0]}[algo]"
+          python -m pip check
+          python -I -m pytest --import-mode=importlib "$GITHUB_WORKSPACE/tests/integration/algo"

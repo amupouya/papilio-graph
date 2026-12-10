@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1480" height="400" viewBox="0 0 1480 400" role="img" aria-labelledby="papilio-title">
+  <title id="papilio-title">Papilio Graph</title>
+  <defs>
+    <linearGradient id="wing" x2="1" y2="0.15" gradientUnits="objectBoundingBox">
+      <stop stop-color="#67E9C0"/>
+      <stop offset="1" stop-color="#75C7FF"/>
+    </linearGradient>
+  </defs>
+  <g fill="#F2F4F7">
+    <path d="M26 67 C18 66 24 82 30 103 C46 164 83 215 147 239
+C163 245 177 250 187 256 C149 247 113 249 93 276
+C73 300 72 331 91 366 C95 374 100 380 106 377
+C133 360 169 331 194 303 C204 292 211 281 211 263
+C211 226 207 187 191 163 C154 111 74 75 26 67 Z"/>
+    <path d="M391 135 C369 139 332 152 307 165 C280 180 260 195 253 219
+C247 234 251 247 247 259 C231 276 229 291 239 307
+C258 334 292 362 326 377 C334 382 340 381 344 373
+C359 347 363 308 350 280 C337 253 307 248 267 253
+C300 241 346 226 371 198 C388 180 396 158 396 140
+C396 136 394 134 391 135 Z"/>
+  </g>
+  <path fill="url(#wing)" d="M430 30 C404 37 352 54 310 79 C274 100 246 125 235 151
+C230 164 228 180 230 198 C252 177 291 162 334 139
+C382 115 425 79 437 41 C439 35 437 28 430 30 Z"/>
+  <g stroke="#102A34" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M283 135l34-29 36 7 28-29m-64 22 32-19 32-3m-32 3 4 26" fill="none" stroke-opacity=".87"/>
+    <g fill="#102A34" stroke="none">
+      <circle cx="283" cy="135" r="3.8"/>
+      <circle cx="317" cy="106" r="4.8"/>
+      <circle cx="349" cy="87" r="3.8"/>
+      <circle cx="353" cy="113" r="4.2"/>
+      <circle cx="381" cy="84" r="3.8"/>
+    </g>
+  </g>
+  <g transform="translate(408 151)" fill-rule="evenodd">
+    <g fill="#F2F4F7">
+      <path transform="translate(0)" d="M0 130V64C0 38 18 20 42 20S84 38 84 64 66 108 42 108c-5 0-10-1-15-3v25q0 6-6 6H6q-6 0-6-6Zm42-83a17 17 0 1 0 0 34 17 17 0 1 0 0-34Z"/>
+      <path transform="translate(88)" d="M42 20c25 0 43 18 43 44v38q0 6-6 6H64q-6 0-6-6v-2c-5 5-11 8-20 8C16 108 0 89 0 65 0 39 18 20 42 20Zm0 27a17 17 0 1 0 0 34 17 17 0 1 0 0-34Z"/>
+      <path transform="translate(178)" d="M0 130V64C0 38 18 20 42 20S84 38 84 64 66 108 42 108c-5 0-10-1-15-3v25q0 6-6 6H6q-6 0-6-6Zm42-83a17 17 0 1 0 0 34 17 17 0 1 0 0-34Z"/>
+      <path transform="translate(270)" d="M15-9a15 15 0 1 0 0 30 15 15 0 1 0 0-30ZM6 26h18q6 0 6 6v70q0 6-6 6H6q-6 0-6-6V32q0-6 6-6Z"/>
+      <path transform="translate(311)" d="M6-9h18q6 0 6 6v105q0 6-6 6H6q-6 0-6-6V-3q0-6 6-6Z"/>
+      <path transform="translate(352)" d="M15-9a15 15 0 1 0 0 30 15 15 0 1 0 0-30ZM6 26h18q6 0 6 6v70q0 6-6 6H6q-6 0-6-6V32q0-6 6-6Z"/>
+      <path transform="translate(391)" d="M44 20a44 44 0 1 0 0 88 44 44 0 1 0 0-88Zm0 27a17 17 0 1 0 0 34 17 17 0 1 0 0-34Z"/>
+      <rect x="483" y="52" width="42" height="22" rx="6"/>
+    </g>
+    <g fill="url(#wing)">
+      <path transform="translate(537)" d="M42 20c9 0 16 3 20 8v-2q0-6 6-6h10q6 0 6 6v75c0 25-16 39-41 39-14 0-27-4-36-11q-5-4-1-9l7-10q4-5 9-2c6 4 13 7 20 7 11 0 17-6 17-15v-3c-5 5-11 8-20 8C17 105 0 88 0 63 0 38 18 20 42 20Zm0 26a17 17 0 1 0 0 34 17 17 0 1 0 0-34Z"/>
+      <path transform="translate(628)" d="M6 22h15q6 0 6 6v5c8-10 20-13 30-13q6 0 6 6v17q0 6-6 6c-17 0-29 7-29 22v31q0 6-6 6H6q-6 0-6-6V28q0-6 6-6Z"/>
+      <path transform="translate(697)" d="M42 20c25 0 43 18 43 44v38q0 6-6 6H64q-6 0-6-6v-2c-5 5-11 8-20 8C16 108 0 89 0 65 0 39 18 20 42 20Zm0 27a17 17 0 1 0 0 34 17 17 0 1 0 0-34Z"/>
+      <path transform="translate(788)" d="M0 130V64C0 38 18 20 42 20S84 38 84 64 66 108 42 108c-5 0-10-1-15-3v25q0 6-6 6H6q-6 0-6-6Zm42-83a17 17 0 1 0 0 34 17 17 0 1 0 0-34Z"/>
+      <path transform="translate(879)" d="M6-9h15q6 0 6 6v33c7-8 15-10 24-10 19 0 31 13 31 34v48q0 6-6 6H61q-6 0-6-6V61c0-10-4-15-13-15-9 0-15 6-15 17v39q0 6-6 6H6q-6 0-6-6V-3q0-6 6-6Z"/>
+    </g>
+  </g>
+</svg>
