@@ -53,13 +53,14 @@ match the release tag. The two PyPI projects, `papilio-graph` and
 `amupouya`, repository `papilio-graph`, workflow `ci.yml`, and environment
 `pypi`.
 
-Verify CI on `main`, then tag the verified commit. When publication is
-approved, dispatch CI on the tag:
+Verify CI for the base package and Neo4j on `main`, then tag the verified
+commit. Publish the base distribution first:
 
 ```sh
-gh workflow run ci.yml --ref v0.1.0 -f publish=true
+gh workflow run ci.yml --ref v0.1.0 -f publish=base
 ```
 
-The workflow publishes the Rust wheel matrix first. It installs the base
-wheel with the public Rust dependency and runs the algorithm tests again
-before publishing the base package and creating the GitHub release.
+Once the matching base version is available on PyPI, dispatch the same tag
+with `publish=algo` to publish the tested Rust wheel matrix. This run
+installs the full `papilio-graph[algo]` extra from PyPI and reruns the
+algorithm tests.

@@ -2,13 +2,18 @@ name: CI
 
 on:
   push:
+    branches: [main]
   pull_request:
   workflow_dispatch:
     inputs:
       publish:
-        description: Publish the verified tag to PyPI and GitHub Releases
-        type: boolean
-        default: false
+        description: Choose the distribution to publish from the verified tag
+        type: choice
+        default: none
+        options:
+          - none
+          - base
+          - algo
 
 permissions:
   contents: read
@@ -134,6 +139,7 @@ jobs:
 
   algo-build:
     name: Rust wheel on ${{ matrix.platform }}
+    if: github.event_name != 'workflow_dispatch' || inputs.publish != 'base'
     needs: package
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 18
@@ -274,10 +280,22 @@ jobs:
           python -m pip check
           python -I -m pytest --import-mode=importlib "$GITHUB_WORKSPACE/tests/integration/algo"
 
+  verify-public-base:
+    name: Verify the base version exists on PyPI
+    if: github.event_name == 'workflow_dispatch' && github.ref_type == 'tag' && inputs.publish == 'algo'
+    needs: [installed-package, neo4j, algo-installed]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.11'
+      - run: |
+          python -m pip download --only-binary=:all: --no-deps "papilio-graph==${GITHUB_REF_NAME#v}"
+
   publish-algo:
     name: Publish the Rust distribution
-    if: github.event_name == 'workflow_dispatch' && github.ref_type == 'tag' && inputs.publish
-    needs: [installed-package, neo4j, algo-installed]
+    needs: verify-public-base
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     environment:
@@ -307,17 +325,12 @@ jobs:
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
         with:
           python-version: '3.11'
-      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
-        with:
-          name: graph-dist
-          path: ${{ runner.temp }}/dist
-      - name: Install the release candidate with the public wheel
+      - name: Install the base package and Rust wheel from PyPI
         working-directory: ${{ runner.temp }}
         run: |
           python -m pip install 'pytest>=9,<10'
-          wheels=(dist/*.whl)
           for attempt in 1 2 3 4 5; do
-            if python -m pip install --no-cache-dir --only-binary=:all: "${wheels[0]}[algo]"; then
+            if python -m pip install --no-cache-dir --only-binary=:all: "papilio-graph[algo]==${GITHUB_REF_NAME#v}"; then
               break
             fi
             if [[ "$attempt" == 5 ]]; then exit 1; fi
@@ -328,7 +341,8 @@ jobs:
 
   publish-package:
     name: Publish Papilio Graph
-    needs: verify-public-algo
+    if: github.event_name == 'workflow_dispatch' && github.ref_type == 'tag' && inputs.publish == 'base'
+    needs: [installed-package, neo4j]
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     environment:
@@ -359,11 +373,6 @@ jobs:
       - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
         with:
           name: graph-dist
-          path: dist/
-      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
-        with:
-          pattern: graph-algo-dist-*
-          merge-multiple: true
           path: dist/
       - name: Attach the verified packages and release notes
         env:
