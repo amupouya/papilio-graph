@@ -31,7 +31,7 @@ wheels into the same local directory.
   --manifest-path papilio_graph/algo/_rust/Cargo.toml --out "$PWD/dist"
 .venv/bin/python -m build
 .venv/bin/python -m pip install --no-index --find-links dist \
-  'papilio-graph[algo]==0.1.0.dev0'
+  'papilio-graph[algo]'
 .venv/bin/python -m pytest tests/integration/algo
 ~~~
 
@@ -44,3 +44,22 @@ The wheel matrix targets regular CPython 3.11 and newer on Linux (glibc and
 musl), macOS, and Windows, all on x86-64 and ARM64. The workflow tests the
 installed wheel on each native platform and retains a source distribution
 for users with a Rust toolchain.
+
+## Publishing
+
+The base and Rust distribution versions and the `algo` dependency pin must
+match the release tag. The two PyPI projects, `papilio-graph` and
+`papilio-graph-algo`, use the same Trusted Publisher settings: owner
+`amupouya`, repository `papilio-graph`, workflow `ci.yml`, and environment
+`pypi`.
+
+Verify CI on `main`, then tag the verified commit. When publication is
+approved, dispatch CI on the tag:
+
+```sh
+gh workflow run ci.yml --ref v0.1.0 -f publish=true
+```
+
+The workflow publishes the Rust wheel matrix first. It installs the base
+wheel with the public Rust dependency and runs the algorithm tests again
+before publishing the base package and creating the GitHub release.

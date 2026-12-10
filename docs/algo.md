@@ -1,10 +1,10 @@
 # In-memory graph and tree algorithms
 
 The optional Rust engine works on a snapshot built from your own node keys.
-It does not use a graph database or replace your Neo4j models. Follow the
+It does not use a graph database or replace your Neo4j models. Install it with
+`python -m pip install 'papilio-graph[algo]'`, or follow the
 [local wheel instructions](../CONTRIBUTING.md#build-and-test-the-optional-rust-algorithms)
-to install the current checkout. When published, install it with
-`python -m pip install 'papilio-graph[algo]'`. CI targets
+to build from the checkout. CI targets
 regular CPython 3.11 and newer on Linux (including Alpine), macOS, and
 Windows on x86-64 and ARM64. Binary wheels need no Rust compiler.
 

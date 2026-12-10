@@ -11,5 +11,4 @@ See [native properties](neo4j-properties.md) for value formats and optional spat
 Use the [Dishka providers](neo4j-dishka.md) to let your application container own the connection.
 For analyses that do not need a database, use the [graph and tree algorithms](algo.md).
 
-The checkout is in development and has not been published to PyPI. See
-[Contributing](../CONTRIBUTING.md) for local checks.
+See [Contributing](../CONTRIBUTING.md) for building and checking the checkout.

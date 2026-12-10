@@ -4,13 +4,14 @@ build-backend = "hatchling.build"
 
 [project]
 name = "papilio-graph"
-version = "0.1.0.dev0"
+version = "0.1.0"
 description = "Typed graph database tools for modular Python applications"
 readme = "README.md"
 requires-python = ">=3.11"
 license = "MIT"
 license-files = ["LICENSE"]
 dependencies = []
+
 classifiers = [
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
@@ -19,8 +20,14 @@ classifiers = [
     "Typing :: Typed",
 ]
 
+[project.urls]
+Homepage = "https://github.com/amupouya/papilio-graph"
+Documentation = "https://github.com/amupouya/papilio-graph/tree/main/docs"
+Changelog = "https://github.com/amupouya/papilio-graph/blob/main/CHANGELOG.md"
+Issues = "https://github.com/amupouya/papilio-graph/issues"
+
 [project.optional-dependencies]
-algo = ["papilio-graph-algo==0.1.0.dev0"]
+algo = ["papilio-graph-algo==0.1.0"]
 neo4j = ["neomodel>=7,<8"]
 neo4j-dishka = ["neomodel>=7,<8", "dishka>=1.10,<2"]
 neo4j-spatial = ["neomodel[shapely]>=7,<8"]

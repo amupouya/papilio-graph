@@ -1,9 +1,9 @@
 # Neo4j
 
-Install the Neo4j extra from this checkout:
+Install the Neo4j extra:
 
 ```sh
-python -m pip install '.[neo4j]'
+python -m pip install 'papilio-graph[neo4j]'
 ```
 
 Start a disposable Neo4j server for the example. This publishes Bolt on the

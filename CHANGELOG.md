@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.1.0
 
 - Establish the typed package and installed-wheel checks.
 - Add sync and async Neomodel integrations for Neo4j with native models,
