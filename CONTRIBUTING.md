@@ -47,8 +47,9 @@ for users with a Rust toolchain.
 
 ## Publishing
 
-The base and Rust distribution versions and the `algo` dependency pin must
-match the release tag. The two PyPI projects, `papilio-graph` and
+The base version must match the release tag. The `algo` extra pins the
+version of the Rust companion, which only needs a new release when it changes.
+The two PyPI projects, `papilio-graph` and
 `papilio-graph-algo`, use the same Trusted Publisher settings: owner
 `amupouya`, repository `papilio-graph`, workflow `ci.yml`, and environment
 `pypi`.
@@ -57,7 +58,7 @@ Verify CI for the base package and Neo4j on `main`, then tag the verified
 commit. Publish the base distribution first:
 
 ```sh
-gh workflow run ci.yml --ref v0.1.0 -f publish=base
+gh workflow run ci.yml --ref v0.1.1 -f publish=base
 ```
 
 Once the matching base version is available on PyPI, dispatch the same tag

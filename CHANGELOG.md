@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.1
+
+- Document setup for Neo4j and in-memory graph algorithms in English and Persian.
+- Link the guides, examples, release files, and benchmarks from the package page.
+- Keep the optional Rust companion pinned to version 0.1.0. No runtime API changed.
+
 ## 0.1.0
 
 - Establish the typed package and installed-wheel checks.

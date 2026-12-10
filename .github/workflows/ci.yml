@@ -49,10 +49,11 @@ jobs:
               Path("papilio_graph/algo/_rust/pyproject.toml").read_text()
           )["project"]
           version = base["version"]
-          if native["version"] != version or os.environ["GITHUB_REF_NAME"] != f"v{version}":
-              raise SystemExit("The tag and both distribution versions must match.")
-          if base["optional-dependencies"]["algo"] != [f"{native['name']}=={version}"]:
-              raise SystemExit("The algo extra must select the matching Rust distribution.")
+          if os.environ["GITHUB_REF_NAME"] != f"v{version}":
+              raise SystemExit("The tag and the base distribution version must match.")
+          pin = f"{native['name']}=={native['version']}"
+          if base["optional-dependencies"]["algo"] != [pin]:
+              raise SystemExit("The algo extra must select the declared Rust version.")
           PY
       - name: Check style and types
         run: |
@@ -386,4 +387,4 @@ jobs:
           ' CHANGELOG.md > release-notes.md
           grep -q '[^[:space:]]' release-notes.md
           gh release create "$GITHUB_REF_NAME" dist/* --verify-tag \
-            --title "Papilio Graph $GITHUB_REF_NAME" --notes-file release-notes.md
+            --title "$GITHUB_REF_NAME" --notes-file release-notes.md

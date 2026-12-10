@@ -4,13 +4,14 @@ build-backend = "hatchling.build"
 
 [project]
 name = "papilio-graph"
-version = "0.1.0"
-description = "Typed graph database tools for modular Python applications"
+version = "0.1.1"
+description = "Typed Neo4j models and native graph and tree algorithms for modular Python applications"
 readme = "README.md"
 requires-python = ">=3.11"
 license = "MIT"
 license-files = ["LICENSE"]
 dependencies = []
+keywords = ["papilio", "neo4j", "graph-database", "graph-algorithms", "rust"]
 
 classifiers = [
     "Programming Language :: Python :: 3.11",
